@@ -19,6 +19,9 @@ export function sanitize(html: string): DocumentFragment {
     ALLOWED_ATTR: ['href'],
     RETURN_DOM_FRAGMENT: true,
   });
+  if (!frag) {
+    return document.createDocumentFragment();
+  }
   for (const a of frag.querySelectorAll('a')) {
     const href = a.getAttribute('href') ?? '';
     const guess = webUrlGuess(href);
