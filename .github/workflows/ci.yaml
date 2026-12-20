@@ -13,4 +13,4 @@ permissions:
 
 jobs:
   node:
-    uses: yama6a/gha/.github/workflows/node-ci.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/node-ci.yaml@v2
