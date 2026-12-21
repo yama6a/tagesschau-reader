@@ -93,7 +93,7 @@ npm ci && npm run lint && npm run format:check && npm run typecheck && npm test 
 - `nginx.conf` holds the Content-Security-Policy. It names every image and media host the API returned.
   A new broadcaster host shows up as a missing image or a video that does not play. Add the host there.
 
-| Secret           | Used by                                                  |
-| ---------------- | -------------------------------------------------------- |
+| Secret           | Used by                                                      |
+| ---------------- | ------------------------------------------------------------ |
 | `DEPLOY_TOKEN`   | `deploy` job, to open the PR in `pontiki-ab/offgrid-private` |
-| `RENOVATE_TOKEN` | `.github/workflows/renovate.yaml`                        |
+| `RENOVATE_TOKEN` | `.github/workflows/renovate.yaml`                            |
