@@ -87,7 +87,7 @@ npm ci && npm run lint && npm run format:check && npm run typecheck && npm test 
 
 - A push to `main` runs `.github/workflows/build-push.yaml`. It builds the image with the shared
   `docker-build-release` workflow and pushes it to `ghcr.io/yama6a/tagesschau-reader`.
-- The `deploy` job then opens a PR in `yama6a/offgrid-private` that sets the new tag in
+- The `deploy` job then opens a PR in `pontiki-ab/offgrid-private` that sets the new tag in
   `argo_apps/workloads/charts/tagesschau-reader/values.yaml`. Argo CD rolls it out after that PR merges.
 - The image is nginx-unprivileged on port 8080, user 101.
 - `nginx.conf` holds the Content-Security-Policy. It names every image and media host the API returned.
@@ -95,5 +95,5 @@ npm ci && npm run lint && npm run format:check && npm run typecheck && npm test 
 
 | Secret           | Used by                                                  |
 | ---------------- | -------------------------------------------------------- |
-| `DEPLOY_TOKEN`   | `deploy` job, to open the PR in `yama6a/offgrid-private` |
+| `DEPLOY_TOKEN`   | `deploy` job, to open the PR in `pontiki-ab/offgrid-private` |
 | `RENOVATE_TOKEN` | `.github/workflows/renovate.yaml`                        |
