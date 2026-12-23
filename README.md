@@ -13,7 +13,10 @@ On Nachrichten:
 
 - Onboarding picks categories and federal states. The choice, the read marks and the "Gelesene anzeigen"
   switch live in `localStorage`, all under the key prefix `tagesschau-reader.v1.`.
-- A story read since the page loaded shrinks to a strip. On the next load it is gone.
+- A story counts as read when you open it, press its check button or scroll its row off the top of the
+  window. A story you marked unread by hand stays unread when you scroll past it.
+- An opened or checked story shrinks to a strip. A story you scrolled past dims and keeps its height, so the
+  list does not jump. On the next load both are gone.
 - The list pages back day by day as you scroll, about 30 days far.
 - The list fetches the newest stories again every 2 minutes and when the tab becomes visible.
 

@@ -7,6 +7,7 @@ import {
   markUnread,
   olderMayShow,
   prune,
+  readOnScroll,
   rowMode,
 } from './readState';
 
@@ -54,6 +55,16 @@ describe('read state', () => {
     expect(isRead(s, b)).toBe(true);
   });
 
+  it('marks an unread story read on scroll, unless the reader marked it unread', () => {
+    const s = emptyReadState();
+    expect(readOnScroll(s, a)).toBe(true);
+    markRead(s, a);
+    expect(readOnScroll(s, a)).toBe(false);
+    markUnread(s, a);
+    expect(isRead(s, a)).toBe(false);
+    expect(readOnScroll(s, a)).toBe(false);
+  });
+
   it('prunes entries older than 35 days', () => {
     const s = emptyReadState();
     markRead(s, story('old', '2026-10-01T10:00:00+02:00'));
@@ -85,16 +96,17 @@ describe('olderMayShow', () => {
 
 describe('rowMode', () => {
   it('shows unread stories in full', () => {
-    expect(rowMode(false, false, false)).toBe('unread');
+    expect(rowMode(false, undefined, false)).toBe('unread');
   });
 
-  it('collapses a story read since the page loaded and hides older reads', () => {
-    expect(rowMode(true, true, false)).toBe('collapsed');
-    expect(rowMode(true, false, false)).toBe('hidden');
+  it('keeps a story read since the page loaded and hides older reads', () => {
+    expect(rowMode(true, 'collapsed', false)).toBe('collapsed');
+    expect(rowMode(true, 'dimmed', false)).toBe('dimmed');
+    expect(rowMode(true, undefined, false)).toBe('hidden');
   });
 
   it('dims every read story while read stories are shown', () => {
-    expect(rowMode(true, true, true)).toBe('dimmed');
-    expect(rowMode(true, false, true)).toBe('dimmed');
+    expect(rowMode(true, 'collapsed', true)).toBe('dimmed');
+    expect(rowMode(true, undefined, true)).toBe('dimmed');
   });
 });
