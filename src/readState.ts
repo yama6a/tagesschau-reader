@@ -1,5 +1,6 @@
 // readIds and unreadIds map a sophoraId to the story date. Every story dated at or before
-// readBefore counts as read, unless unreadIds holds it.
+// readBefore counts as read, unless unreadIds holds it. unreadIds holds the stories the reader
+// marked unread by hand. Scrolling past one of them does not mark it read.
 export interface ReadState {
   readIds: Record<string, string>;
   unreadIds: Record<string, string>;
@@ -32,9 +33,11 @@ export function markRead(state: ReadState, story: Dated): void {
 
 export function markUnread(state: ReadState, story: Dated): void {
   delete state.readIds[story.sophoraId];
-  if (story.time <= state.readBefore) {
-    state.unreadIds[story.sophoraId] = story.date;
-  }
+  state.unreadIds[story.sophoraId] = story.date;
+}
+
+export function readOnScroll(state: ReadState, story: Dated): boolean {
+  return !isRead(state, story) && !(story.sophoraId in state.unreadIds);
 }
 
 export function markAllRead(state: ReadState, now: number): void {
@@ -63,16 +66,24 @@ export function olderMayShow(state: ReadState, oldestLoaded: number, showRead: b
   return Object.values(state.unreadIds).some((date) => Date.parse(date) < oldestLoaded);
 }
 
-// unread: a full row. collapsed: a strip, for a story read since the page loaded. dimmed: a read
-// story while "Gelesene anzeigen" is on. hidden: a story read before the page loaded.
+// unread: a full row. collapsed: a strip, for a story opened or marked read since the page loaded.
+// dimmed: a story scrolled past since the page loaded, or any read story while "Gelesene anzeigen"
+// is on. hidden: a story read before the page loaded.
 export type RowMode = 'unread' | 'collapsed' | 'dimmed' | 'hidden';
 
-export function rowMode(read: boolean, readSinceLoad: boolean, showRead: boolean): RowMode {
+// How a story read since the page loaded stays in the list.
+export type ReadRowMode = Extract<RowMode, 'collapsed' | 'dimmed'>;
+
+export function rowMode(
+  read: boolean,
+  readSinceLoad: ReadRowMode | undefined,
+  showRead: boolean,
+): RowMode {
   if (!read) {
     return 'unread';
   }
   if (showRead) {
     return 'dimmed';
   }
-  return readSinceLoad ? 'collapsed' : 'hidden';
+  return readSinceLoad ?? 'hidden';
 }

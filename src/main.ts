@@ -21,7 +21,9 @@ import {
   markUnread,
   olderMayShow,
   prune,
+  readOnScroll,
   rowMode,
+  type ReadRowMode,
 } from './readState';
 import type { Settings } from './settings';
 import { failure } from './status';
@@ -43,8 +45,8 @@ storage.saveReadState(readState);
 let settings: Settings | undefined = storage.loadSettings();
 let feed: Feed | undefined;
 let showRead = storage.loadShowRead();
-// Stories read since the list loaded. They stay as strips. Stories read before stay out.
-const readSinceLoad = new Set<string>();
+// Stories read since the list loaded stay in it. Stories read before stay out.
+const readSinceLoad = new Map<string, ReadRowMode>();
 let loading = false;
 let loadFailed = false;
 let shownCount = 0;
@@ -55,9 +57,12 @@ function render(): void {
   }
   const entries = listed(feed, settings).map((story) => ({
     story,
-    mode: rowMode(isRead(readState, story), readSinceLoad.has(story.sophoraId), showRead),
+    mode: rowMode(isRead(readState, story), readSinceLoad.get(story.sophoraId), showRead),
   }));
   renderRows(list, entries);
+  for (const row of list.children) {
+    scrollObserver.observe(row);
+  }
   shownCount = entries.filter((e) => e.mode !== 'hidden').length;
   renderStatus();
 }
@@ -157,7 +162,7 @@ function storyOf(target: Element): Story | undefined {
 function setRead(story: Story, read: boolean): void {
   if (read) {
     markRead(readState, story);
-    readSinceLoad.add(story.sophoraId);
+    readSinceLoad.set(story.sophoraId, 'collapsed');
   } else {
     markUnread(readState, story);
     readSinceLoad.delete(story.sophoraId);
@@ -165,6 +170,33 @@ function setRead(story: Story, read: boolean): void {
   storage.saveReadState(readState);
   render();
 }
+
+const rowsOnScreen = new WeakSet<Element>();
+
+// Marks a story read when its row leaves the window at the top. A refresh can add a new story above
+// the window, so only a row that was on screen counts. The row keeps its height, because a strip
+// would move the list while it scrolls.
+const scrollObserver = new IntersectionObserver((changes) => {
+  let marked = false;
+  for (const { target, isIntersecting, boundingClientRect } of changes) {
+    if (isIntersecting) {
+      rowsOnScreen.add(target);
+      continue;
+    }
+    // A row in a hidden tab has an empty box at 0, so it does not count.
+    const leftAtTop = rowsOnScreen.delete(target) && boundingClientRect.top < 0;
+    const story = storyOf(target);
+    if (leftAtTop && story && readOnScroll(readState, story)) {
+      markRead(readState, story);
+      readSinceLoad.set(story.sophoraId, 'dimmed');
+      marked = true;
+    }
+  }
+  if (marked) {
+    storage.saveReadState(readState);
+    render();
+  }
+});
 
 list.addEventListener('click', (e) => {
   const target = e.target as Element;
@@ -192,8 +224,8 @@ byId('mark-all').addEventListener('click', () => {
   // Every row on screen turns into a strip. Stories the list hides stay hidden.
   for (const story of listed(feed, settings)) {
     const read = isRead(readState, story);
-    if (rowMode(read, readSinceLoad.has(story.sophoraId), showRead) !== 'hidden') {
-      readSinceLoad.add(story.sophoraId);
+    if (rowMode(read, readSinceLoad.get(story.sophoraId), showRead) !== 'hidden') {
+      readSinceLoad.set(story.sophoraId, 'collapsed');
     }
   }
   markAllRead(readState, Date.now());
