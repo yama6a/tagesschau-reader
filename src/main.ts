@@ -22,6 +22,7 @@ import {
   olderMayShow,
   prune,
   readOnScroll,
+  recordRead,
   rowMode,
   type ReadRowMode,
 } from './readState';
@@ -55,7 +56,11 @@ function render(): void {
   if (!feed || !settings) {
     return;
   }
-  const entries = listed(feed, settings).map((story) => ({
+  const stories = listed(feed, settings);
+  if (recordRead(readState, stories)) {
+    storage.saveReadState(readState);
+  }
+  const entries = stories.map((story) => ({
     story,
     mode: rowMode(isRead(readState, story), readSinceLoad.get(story.sophoraId), showRead),
   }));

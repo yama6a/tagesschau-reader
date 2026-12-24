@@ -8,6 +8,7 @@ import {
   olderMayShow,
   prune,
   readOnScroll,
+  recordRead,
   rowMode,
 } from './readState';
 
@@ -63,6 +64,31 @@ describe('read state', () => {
     markUnread(s, a);
     expect(isRead(s, a)).toBe(false);
     expect(readOnScroll(s, a)).toBe(false);
+  });
+
+  it('keeps a story read when an update gives it a newer date after marking all read', () => {
+    const s = emptyReadState();
+    markAllRead(s, now);
+    expect(recordRead(s, [a, b])).toBe(true);
+    expect(isRead(s, story('a', '2026-11-09T19:00:00+01:00'))).toBe(true);
+    expect(isRead(s, story('new', '2026-11-09T19:00:00+01:00'))).toBe(false);
+  });
+
+  it('records only read stories and reports whether anything changed', () => {
+    const s = emptyReadState();
+    markAllRead(s, now);
+    markUnread(s, b);
+    expect(recordRead(s, [a, b])).toBe(true);
+    expect(s.readIds).toEqual({ a: a.date });
+    expect(recordRead(s, [a, b])).toBe(false);
+  });
+
+  it('keeps a read story past 35 days while updates give it newer dates', () => {
+    const s = emptyReadState();
+    markRead(s, story('live', '2026-10-01T10:00:00+02:00'));
+    recordRead(s, [story('live', '2026-11-07T10:00:00+01:00')]);
+    prune(s, now);
+    expect(Object.keys(s.readIds)).toEqual(['live']);
   });
 
   it('prunes entries older than 35 days', () => {
