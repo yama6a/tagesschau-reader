@@ -22,6 +22,7 @@ import {
   olderMayShow,
   prune,
   readOnScroll,
+  recordRead,
   rowMode,
   type ReadRowMode,
 } from './readState';
@@ -38,7 +39,7 @@ const status = byId<HTMLElement>('status');
 const refreshStatus = byId<HTMLElement>('refresh-status');
 const showReadToggle = byId<HTMLInputElement>('show-read');
 
-const readState = storage.loadReadState();
+let readState = storage.loadReadState();
 prune(readState, Date.now());
 storage.saveReadState(readState);
 
@@ -55,7 +56,11 @@ function render(): void {
   if (!feed || !settings) {
     return;
   }
-  const entries = listed(feed, settings).map((story) => ({
+  const stories = listed(feed, settings);
+  if (recordRead(readState, stories)) {
+    storage.saveReadState(readState);
+  }
+  const entries = stories.map((story) => ({
     story,
     mode: rowMode(isRead(readState, story), readSinceLoad.get(story.sophoraId), showRead),
   }));
@@ -295,6 +300,8 @@ function refreshAll(): void {
 setInterval(refreshAll, REFRESH_MS);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
+    // Another tab may have saved read marks since. Saving the old state here would drop them.
+    readState = storage.loadReadState();
     refreshAll();
   }
 });

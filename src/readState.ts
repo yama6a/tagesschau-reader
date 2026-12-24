@@ -40,6 +40,20 @@ export function readOnScroll(state: ReadState, story: Dated): boolean {
   return !isRead(state, story) && !(story.sophoraId in state.unreadIds);
 }
 
+// Stores the id and current date of every story that counts as read. An update gives a story a newer
+// date under the same id. Without its id in readIds, the story would pass readBefore and show again.
+// The return value says whether the state changed.
+export function recordRead(state: ReadState, stories: Dated[]): boolean {
+  let changed = false;
+  for (const story of stories) {
+    if (isRead(state, story) && state.readIds[story.sophoraId] !== story.date) {
+      markRead(state, story);
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 export function markAllRead(state: ReadState, now: number): void {
   state.readBefore = now;
   state.unreadIds = {};

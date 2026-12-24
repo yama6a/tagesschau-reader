@@ -15,6 +15,9 @@ On Nachrichten:
   switch live in `localStorage`, all under the key prefix `tagesschau-reader.v1.`.
 - A story counts as read when you open it, press its check button or scroll its row off the top of the
   window. A story you marked unread by hand stays unread when you scroll past it.
+- A read story stays read when tagesschau updates it. An update keeps the `sophoraId` and gives the story a
+  newer date. The page stores the `sophoraId` of every read story it lists, also after "Alle als gelesen
+  markieren". It forgets a story 35 days after the last date it saw.
 - An opened or checked story shrinks to a strip. A story you scrolled past dims and keeps its height, so the
   list does not jump. On the next load both are gone.
 - The list pages back day by day as you scroll, about 30 days far.
