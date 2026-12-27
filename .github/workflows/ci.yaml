@@ -13,4 +13,4 @@ permissions:
 
 jobs:
   node:
-    uses: pontiki-ab/gha/.github/workflows/node-ci.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/node-ci.yaml@360f8fbe04454d21779953298149d9864905bc27 # v2
