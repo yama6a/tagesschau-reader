@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   build-push:
-    uses: pontiki-ab/gha/.github/workflows/docker-build-release.yaml@360f8fbe04454d21779953298149d9864905bc27 # v2.1.0
+    uses: pontiki-ab/gha/.github/workflows/docker-build-release.yaml@173eda1bef84f8de9c91305de587ab16fd5c02f4 # v2.3.0
     permissions:
       contents: write # required to create the GitHub release
       packages: write # required, or the image push fails with permission_denied
@@ -23,7 +23,7 @@ jobs:
   # let ArgoCD sync.
   deploy:
     needs: build-push
-    uses: pontiki-ab/gha/.github/workflows/deploy-gitops.yaml@360f8fbe04454d21779953298149d9864905bc27 # v2.1.0
+    uses: pontiki-ab/gha/.github/workflows/deploy-gitops.yaml@173eda1bef84f8de9c91305de587ab16fd5c02f4 # v2.3.0
     permissions: {} # DEPLOY_TOKEN carries the rights, nothing from this repo is needed
     with:
       tag: ${{ needs.build-push.outputs.version }}
